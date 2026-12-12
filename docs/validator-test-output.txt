@@ -1,0 +1,19 @@
+[PASS] 정상 데이터: rule_hypothesis_risk_range
+  [custom-risk] 가설 3개의 불확실성·치명도 범위 정상
+[PASS] 정상 데이터: rule_ms0_highest_risk
+  [custom-ms0] MS0 최고 위험도 가설 연결 정상 (25점)
+[PASS] 정상 데이터: rule_nogo_explicit_pivot
+  [custom-nogo] MS0~MS3 No-Go 분기의 Pivot ID 연결 정상
+[PASS] 오류 검출: 불확실성 6점
+  [custom-risk] H2: 불확실성=6, 치명도=5 (각각 정수 1~5 필요)
+[PASS] 오류 검출: MS0에 낮은 위험도 가설 배정
+  [custom-ms0] MS0는 최고 위험도 가설 H2 (25점)을 검증해야 함. 현재: H1
+[PASS] 정상 데이터: 최고점 동점 허용
+  [custom-ms0] MS0 최고 위험도 가설 연결 정상 (25점)
+[PASS] 오류 검출: No-Go에 Pivot ID 누락
+  [custom-nogo] MS0: No-Go 줄에 Pivot 옵션 P# 누락
+[PASS] 오류 검출: 존재하지 않는 P99 참조
+  [custom-nogo] MS3: 정의되지 않은 Pivot 옵션 P99
+
+결과: 8개 테스트 모두 통과 (정상 4개, 오류 검출 4개)
+임시 테스트 문서로 추가 규칙만 검사함. 실제 PRD 12개 전체 검증은 별도 실행 필요.

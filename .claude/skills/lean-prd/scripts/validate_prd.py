@@ -374,9 +374,87 @@ BASE_RULES = [
 #             r.fail(f"[team] 07 §1 '{row[0]}' 투입(FTE)에 숫자 없음")
 #     r.ok("[team] FTE 검사 완료")
 
+# 학생 추가 규칙 1: 가설의 불확실성·치명도는 각각 정수 1~5여야 한다.
+def hypothesis_risk_scores(prd: Path) -> tuple[dict[str, int], list[str]]:
+    text = read(prd, "01-problem-and-hypotheses.md")
+    rows = table_rows(section(text, "## 3. 가설 목록"))
+    scores: dict[str, int] = {}
+    errors: list[str] = []
+    for row in rows:
+        if not row or not H_ID_RE.fullmatch(row[0]):
+            continue
+        hid = row[0]
+        # 가이드의 7열 규격에서 불확실성은 5번째, 치명도는 6번째 열.
+        if len(row) < 6:
+            errors.append(f"{hid}: 불확실성 또는 치명도 열 누락")
+            continue
+        uncertainty, impact = (cell.strip().strip("*").strip() for cell in row[4:6])
+        if not all(re.fullmatch(r"[1-5]", value) for value in (uncertainty, impact)):
+            errors.append(f"{hid}: 불확실성={uncertainty}, 치명도={impact} (각각 정수 1~5 필요)")
+            continue
+        scores[hid] = int(uncertainty) * int(impact)
+    if not scores and not errors:
+        errors.append("01 §3에서 가설 위험도 데이터를 찾지 못함")
+    return scores, errors
+
+
+def rule_hypothesis_risk_range(prd: Path, r: Report) -> None:
+    """가설별 위험도 계산에 사용하는 두 점수의 범위를 검사한다."""
+    scores, errors = hypothesis_risk_scores(prd)
+    for error in errors:
+        r.fail(f"[custom-risk] {error}")
+    if not errors:
+        r.ok(f"[custom-risk] 가설 {len(scores)}개의 불확실성·치명도 범위 정상")
+
+
+# 학생 추가 규칙 2: MS0는 불확실성 × 치명도가 가장 높은 가설을 검증한다.
+def rule_ms0_highest_risk(prd: Path, r: Report) -> None:
+    """최고 위험도 가설과 MS0의 검증 가설이 연결되어 있는지 검사한다."""
+    scores, errors = hypothesis_risk_scores(prd)
+    if errors:
+        r.warn("[custom-ms0] 위험도 점수 오류로 MS0 비교 보류")
+        return
+    maximum = max(scores.values())
+    highest = {hid for hid, score in scores.items() if score == maximum}
+    detail = section(read(prd, "09-milestones.md"), "## 2. 마일스톤 상세")
+    block = re.search(r"^### MS0\b[^\n]*\n(.*?)(?=^### |\Z)", detail, flags=re.M | re.S)
+    if not block:
+        r.fail("[custom-ms0] MS0 상세 블록 없음")
+        return
+    line = re.search(r"검증 가설\s*:\s*([^\n]*)", block.group(1))
+    assigned = set(H_ID_RE.findall(line.group(1))) if line else set()
+    # 최고점이 동점이면 그중 하나 이상을 MS0에 배정해도 된다.
+    if not (assigned & highest):
+        r.fail(f"[custom-ms0] MS0는 최고 위험도 가설 {', '.join(sorted(highest))} ({maximum}점)을 검증해야 함. 현재: {', '.join(sorted(assigned)) or '없음'}")
+    else:
+        r.ok(f"[custom-ms0] MS0 최고 위험도 가설 연결 정상 ({maximum}점)")
+
+
+# 학생 추가 규칙 3: 각 No-Go 분기에 P#가 실제로 적혀 있어야 한다.
+def rule_nogo_explicit_pivot(prd: Path, r: Report) -> None:
+    """본문 어딘가에 P#가 있는 것만으로 No-Go 연결을 인정하지 않는다."""
+    detail = section(read(prd, "09-milestones.md"), "## 2. 마일스톤 상세")
+    blocks = re.split(r"^### (MS[0-3])\b[^\n]*", detail, flags=re.M)
+    bodies = dict(zip(blocks[1::2], blocks[2::2]))
+    pivots = set(P_ID_RE.findall(section(read(prd, "10-risks-and-pivot.md"), "## 3. 사전 정의된 Pivot 옵션")))
+    errors = []
+    for mid in ("MS0", "MS1", "MS2", "MS3"):
+        lines = [line for line in bodies.get(mid, "").splitlines() if re.search(r"\bNo-Go\b", line, flags=re.I)]
+        refs = set(P_ID_RE.findall(" ".join(lines)))
+        if not refs:
+            errors.append(f"{mid}: No-Go 줄에 Pivot 옵션 P# 누락")
+        elif refs - pivots:
+            errors.append(f"{mid}: 정의되지 않은 Pivot 옵션 {', '.join(sorted(refs - pivots))}")
+    for error in errors:
+        r.fail(f"[custom-nogo] {error}")
+    if not errors:
+        r.ok("[custom-nogo] MS0~MS3 No-Go 분기의 Pivot ID 연결 정상")
+
+
 CUSTOM_RULES: list = [
-    # rule_events_match,
-    # rule_team_fte,
+    rule_hypothesis_risk_range,
+    rule_ms0_highest_risk,
+    rule_nogo_explicit_pivot,
 ]
 
 # ---------------------------------------------------------------------------
