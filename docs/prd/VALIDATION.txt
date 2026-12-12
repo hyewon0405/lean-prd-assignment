@@ -1,7 +1,6 @@
-﻿validate_prd — docs\prd
+validate_prd — docs\prd
 
 WARN  [files] 규격 외 파일 (허용되지만 확인): validator-test.md
-WARN  [log] 11 검토 메모가 비어 있음 — 제출 전 검토 내역을 남길 것
 ok    [files] 12개 파일 존재
 ok    [header/meta] 검사 완료
 ok    [heading] 검사 완료
@@ -17,5 +16,5 @@ ok    [custom-risk] 가설 4개의 불확실성·치명도 범위 정상
 ok    [custom-ms0] MS0 최고 위험도 가설 연결 정상 (25점)
 ok    [custom-nogo] MS0~MS3 No-Go 분기의 Pivot ID 연결 정상
 
-결과: FAIL 0 · WARN 2 · ok 14
+결과: FAIL 0 · WARN 1 · ok 14
 => 통과
