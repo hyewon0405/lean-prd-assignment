@@ -1,0 +1,21 @@
+﻿validate_prd — docs\prd
+
+WARN  [files] 규격 외 파일 (허용되지만 확인): validator-test.md
+WARN  [log] 11 검토 메모가 비어 있음 — 제출 전 검토 내역을 남길 것
+ok    [files] 12개 파일 존재
+ok    [header/meta] 검사 완료
+ok    [heading] 검사 완료
+ok    [placeholder] 검사 완료
+ok    [H#] 가설 4개 정의·참조 검사 완료
+ok    [M#] 지표-가설 커버리지 검사 완료
+ok    [MVP] In/Out 검사 완료
+ok    [stack] 기술 스택 표 검사 완료
+ok    [milestone] 마일스톤 검사 완료
+ok    [pivot] Pivot 트리거·옵션 검사 완료
+ok    [log] BML 로그 검사 완료
+ok    [custom-risk] 가설 4개의 불확실성·치명도 범위 정상
+ok    [custom-ms0] MS0 최고 위험도 가설 연결 정상 (25점)
+ok    [custom-nogo] MS0~MS3 No-Go 분기의 Pivot ID 연결 정상
+
+결과: FAIL 0 · WARN 2 · ok 14
+=> 통과
